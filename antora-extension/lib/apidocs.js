@@ -13,6 +13,7 @@ async function main () {
   const options = {
     api: obj.buildOptions.apiFile,
     mergeAllofs: obj.buildOptions.mergeAllofs,
+    overlay: obj.buildOptions.overlayFile,
     descriptions: obj.buildOptions.descriptionsFile,
     resetDescriptionKeys: obj.buildOptions.resetDescriptionKeys,
     showSummaryKeys: obj.buildOptions.showSummaryKeys,

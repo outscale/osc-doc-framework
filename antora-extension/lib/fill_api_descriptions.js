@@ -160,6 +160,10 @@ function processPathItems (pathItems, isItAGatewayApi, api) {
 }
 
 function processObj (k, obj, isItAGatewayApi, isReusableSchema, api) {
+  if (obj["x-internal"] === true) {
+    return
+  }
+
   if (obj.$ref) {
     // delete obj.summary
     if (!k.includes(SEP + 'responses' + SEP) && !k.endsWith(SEP + 'items')) {
@@ -334,6 +338,10 @@ function swapPlaceholderNameWithRefName (descriptionPlaceholder, refObj, api) {
 }
 
 function insertDescriptions (obj, descriptions, apiFilename) {
+  if (obj["x-internal"] === true) {
+    return obj
+  }
+
   for (const [k, v] of Object.entries(obj)) {
     if (typeof v === 'object') {
       if (v !== null) {

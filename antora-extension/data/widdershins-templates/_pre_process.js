@@ -21,6 +21,8 @@ const DEFAULT_BASE_URL = '/'
 function preProcess (data) {
   if (data.baseUrl === '//') {data.baseUrl = DEFAULT_BASE_URL}
   data.host = computeApiHost(data)
+  data.resources = _removeInternalCallGroups(data)
+  data.api = _removeInternalSecuritySchemes(data)
   data.version = _getVersion(data)
 
   data.custom = {
@@ -71,6 +73,36 @@ function computeApiHost (data) {
   }
 
   return host
+}
+
+function _removeInternalCallGroups (data) {
+  const resources = Object.entries(data.resources)
+  for (const [k, v] of resources) {
+    let count = 0
+    const methods = Object.values(v.methods)
+    for (const method of methods) {
+      if (method.operation["x-internal"] === true) {
+        count += 1
+      }
+    }
+    if (count === data.resources[k].count) {
+      delete data.resources[k]
+    }
+  }
+
+  return data.resources
+}
+
+function _removeInternalSecuritySchemes (data) {
+  const securitySchemes = Object.entries(data.api.components?.securitySchemes || {})
+  for (const [k, v] of securitySchemes) {
+    if (v["x-internal"] === true) {
+      delete data.api.components.securitySchemes[k]
+      data.api.security = data.api.security.filter((x) => !Object.keys(x).includes(k))
+    }
+  }
+
+  return data.api
 }
 
 function _getVersion (data) {
@@ -232,8 +264,10 @@ function _getAllSecurityRequirements (securityRequirements, securitySchemes) {
 
 function _formatSecurityRequirementName (array, host, apiTitle, lowerCase) {
   let name = Object.keys(array).join('/')
-  if (isAGatewayApi(host)) {
-    if (name === 'ApiKeyAuth' || name === 'ApiKeyAuthSec' || name === 'aksk') {
+  if (name === 'aksk') {
+    name = 'Access Key/Secret Key'
+  } else if (isAGatewayApi(host)) {
+    if (name === 'ApiKeyAuth' || name === 'ApiKeyAuthSec') {
       name = 'Access Key/Secret Key'
     } else if (name === 'BasicAuth') {
       name = 'Login/Password'

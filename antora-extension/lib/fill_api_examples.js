@@ -63,7 +63,7 @@ function insertExamples (api, examples, apiFilename) {
         }
       }
 
-      if (!reqExamples || !respExamples) {
+      if ((!reqExamples || !respExamples) && op["x-internal"] != true) {
         let msg = `${ERROR_START}NOT_FOUND example (${apiFilename}):${ERROR_END} ${operationId}`
         if (!reqExamples) {
           msg += ' (request)'

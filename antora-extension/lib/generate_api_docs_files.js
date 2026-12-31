@@ -4,6 +4,7 @@ const shins = require('shins')
 const widdershins = require('widdershins')
 const allofMerge = require('allof-merge')
 const helperFunctions = require('./helper_functions')
+const { openapiOverlay } = require('openapi-format')
 const fillApiDescriptions = require('./fill_api_descriptions')
 const fillApiExamples = require('./fill_api_examples')
 const generateErrorMarkdown = require('./generate_error_markdown')
@@ -27,16 +28,18 @@ async function runInNode (options) {
 async function generateApiDocsFiles (options) {
   if (!options.api || !options.outputFileStem) {
     console.log(
-      'Please specify --api, [--merge-allofs], [--descriptions], [--reset-description-keys], ' +
+      'Please specify --api, [--merge-allofs], [--overlay], [--descriptions], [--reset-description-keys], ' +
       '[--show-summary-keys], [--no-sort-keys], [--separator], [--examples], [--errors], [--languages], ' +
-      '[--widdershins-templates], [--shins-templates], [--osc-cli-partials], [--oapi-cli-partials], ' +
-      '[--output-yaml-path], [--output-dir], and --output-file-stem.'
+      '[--widdershins-templates], [--shins-templates], [--octl-prefix], [--octl-partials], ' +
+      '[--osc-cli-partials], [--oapi-cli-partials], [--output-yaml-path], [--output-dir], ' +
+      'and --output-file-stem.'
     )
     process.exit(1)
   }
 
   let apiFile = options.api
   const mergeAllofs = options.mergeAllofs
+  const overlayFile = options.overlay
   const descriptionsFile = options.descriptions
   const resetDescriptionKeys = options.resetDescriptionKeys
   const showSummaryKeys = options.showSummaryKeys
@@ -63,6 +66,10 @@ async function generateApiDocsFiles (options) {
 
   if (mergeAllofs) {
     api = runAllofMerge(api)
+  }
+
+  if (overlayFile) {
+    api = await applyOverlay(api, overlayFile)
   }
 
   if (descriptionsFile) {
@@ -121,6 +128,13 @@ function runAllofMerge (api) {
   }
   
   return allofMerge.merge(api, allofMergeOptions)
+}
+
+async function applyOverlay (api, overlayFile) {
+  const overlaySet = helperFunctions.parseYaml(overlayFile)
+  const result = await openapiOverlay(api, { overlaySet })
+
+  return result.data
 }
 
 function runWiddershins (api, languages, widdershinsTemplates, showSummaryKeys) {

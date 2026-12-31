@@ -12,6 +12,8 @@ This file lists `osc-doc-framework`-specific configuration keys that you can use
     * `version`: The version of the package. If you specify for example `1.36.0`, the generator will look for `1.36.0`, but if it doesn't find it, it will look for `1.36.0-rc`, `1.36.0-beta`, and `1.36.0-alpha` (in this order). This value is used whenever you generate the doc, **except when the DOC repo is on its default branch**; in that specific case, the package corresponding to the default branch of the DEV repo is used instead.
 * `build_options`:
     * `api_file`: The path of the API definition file (prefixed with the DEV repo name as parent directory, if there is one). For example, `oAPI/oapi.yaml`.
+    * `merge_allofs`: (optional) If `true`, all `allOf` items are merged into unique schemas.
+    * `overlay_file`: (optional) The path of an [Overlay document](https://github.com/OAI/Overlay-Specification/) to apply to the API definition file.
     * `descriptions_file`: (optional) The path of the CSV descriptions file. For example, `oapi-description.csv`.
     * `reset_description_keys`: If true, all existing description keys in the API definition file are removed and replaced with the descriptions of the CSV. If false, the description keys of the API definition file are supposed to contain placeholder values that are filled with the descriptions of the CSV.
     * `no_sort_keys`: If true, the keys of the API definition file are sorted in alphabetical order. If false, they are kept as is.
